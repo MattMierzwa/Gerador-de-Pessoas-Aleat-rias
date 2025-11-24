@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Pessoas Aleatórias</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1s ease;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .form-section, .result-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.8s ease;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-random {
+            background: var(--primary);
+        }
+        
+        .btn-random:hover {
+            background: #3a5a8c;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-title i {
+            color: var(--accent);
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .result-value {
+            font-size: 1.1rem;
+            word-break: break-word;
+        }
+        
+        .color-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--success);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="floating">
+            <h1><i class="fas fa-user-plus"></i> Gerador de Pessoas Aleatórias</h1>
+            <p class="subtitle">Gere dados fictícios completos de pessoas com um clique</p>
+        </header>
+        
+        <div class="content">
+            <section class="form-section">
+                <h2><i class="fas fa-sliders-h"></i> Configurações</h2>
+                
+                <div class="form-group">
+                    <label for="gender">Sexo</label>
+                    <select id="gender">
+                        <option value="random">Aleatório</option>
+                        <option value="male">Masculino</option>
+                        <option value="female">Feminino</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">Idade</label>
+                    <select id="age">
+                        <option value="random">Aleatória</option>
+                        <option value="18-25">18-25 anos</option>
+                        <option value="26-35">26-35 anos</option>
+                        <option value="36-45">36-45 anos</option>
+                        <option value="46-60">46-60 anos</option>
+                        <option value="61-80">61-80 anos</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="state">Estado</label>
+                    <select id="state">
+                        <option value="random">Aleatório</option>
+                        <!-- Estados serão preenchidos via JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="city">Cidade</label>
+                    <select id="city">
+                        <option value="random">Aleatório (selecione um estado primeiro)</option>
+                    </select>
+                </div>
+                
+                <button class="btn" id="generate-btn">
+                    <i class="fas fa-user-plus"></i> Gerar Pessoa
+                </button>
+                
+                <button class="btn btn-random" id="random-btn">
+                    <i class="fas fa-random"></i> Tudo Aleatório
+                </button>
+            </section>
+            
+            <section class="result-section">
+                <h2><i class="fas fa-id-card"></i> Dados Gerados</h2>
+                
+                <div class="result-card">
+                    <h3 class="result-title"><i class="fas fa-user"></i> Informações Pessoais</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Nome</div>
+                            <div class="result-value" id="result-name">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">CPF</div>
+                            <div class="result-value" id="result-cpf">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Data de Nascimento</div>
+                            <div class="result-value" id="result-birthdate">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Idade</div>
+                            <div class="result-value" id="result-age">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Signo</div>
+                            <div class="result-value" id="result-zodiac">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Nome da Mãe</div>
+                            <div class="result-value" id="result-mother">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Nome do Pai</div>
+                            <div class="result-value" id="result-father">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3 class="result-title"><i class="fas fa-envelope"></i> Contato</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">E-mail</div>
+                            <div class="result-value" id="result-email">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Senha</div>
+                            <div class="result-value" id="result-password">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Telefone</div>
+                            <div class="result-value" id="result-phone">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Celular</div>
+                            <div class="result-value" id="result-cellphone">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3 class="result-title"><i class="fas fa-home"></i> Endereço</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">CEP</div>
+                            <div class="result-value" id="result-cep">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Endereço</div>
+                            <div class="result-value" id="result-address">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Número</div>
+                            <div class="result-value" id="result-number">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Bairro</div>
+                            <div class="result-value" id="result-neighborhood">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Cidade</div>
+                            <div class="result-value" id="result-city">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Estado</div>
+                            <div class="result-value" id="result-state">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3 class="result-title"><i class="fas fa-heartbeat"></i> Características Físicas</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Altura</div>
+                            <div class="result-value" id="result-height">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Peso</div>
+                            <div class="result-value" id="result-weight">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Tipo Sanguíneo</div>
+                            <div class="result-value" id="result-blood">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Cor Favorita</div>
+                            <div class="result-value" id="result-color">
+                                <span class="color-box"></span> <span id="color-name">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Gerador de Pessoas Aleatórias  2025 - Dados fictícios para fins de teste</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> Dados gerados com sucesso!
+    </div>
+    
+    <!-- Efeitos sonoros -->
+    <audio id="click-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3"></audio>
+    <audio id="success-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-completion-of-a-level-2063.mp3"></audio>
+    
+    <script>
+        // Dados para geração
+        const maleNames = ["João", "Pedro", "Carlos", "Lucas", "Miguel", "Daniel", "Rafael", "Fernando", "André", "Paulo"];
+        const femaleNames = ["Maria", "Ana", "Clara", "Julia", "Beatriz", "Camila", "Isabela", "Laura", "Mariana", "Patrícia"];
+        const lastNames = ["Silva", "Santos", "Oliveira", "Souza", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima", "Costa"];
+        
+        const motherNames = ["Ana", "Maria", "Clara", "Julia", "Beatriz", "Camila", "Isabela", "Laura", "Mariana", "Patrícia", "Adriana", "Cristina", "Fernanda", "Gabriela", "Helena"];
+        const fatherNames = ["João", "Pedro", "Carlos", "Lucas", "Miguel", "Daniel", "Rafael", "Fernando", "André", "Paulo", "Antônio", "Roberto", "Eduardo", "Marcos", "Ricardo"];
+        
+        const streets = ["Rua das Flores", "Avenida Brasil", "Rua São Paulo", "Avenida Paulista", "Rua da Paz", "Avenida Central", "Rua das Palmeiras", "Avenida das Nações", "Rua do Comércio", "Avenida Getúlio Vargas"];
+        const neighborhoods = ["Centro", "Jardim das Flores", "Vila Nova", "Bela Vista", "Copacabana", "Ipanema", "Morumbi", "Alphaville", "Barra da Tijuca", "Leblon"];
+        
+        const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+        const colors = [
+            {name: "Vermelho", value: "#ff0000"},
+            {name: "Azul", value: "#0000ff"},
+            {name: "Verde", value: "#00ff00"},
+            {name: "Amarelo", value: "#ffff00"},
+            {name: "Roxo", value: "#800080"},
+            {name: "Laranja", value: "#ffa500"},
+            {name: "Rosa", value: "#ffc0cb"},
+            {name: "Marrom", value: "#a52a2a"},
+            {name: "Cinza", value: "#808080"},
+            {name: "Preto", value: "#000000"}
+        ];
+        
+        const zodiacSigns = [
+            {name: "Áries", dates: "21/03 - 19/04"},
+            {name: "Touro", dates: "20/04 - 20/05"},
+            {name: "Gêmeos", dates: "21/05 - 20/06"},
+            {name: "Câncer", dates: "21/06 - 22/07"},
+            {name: "Leão", dates: "23/07 - 22/08"},
+            {name: "Virgem", dates: "23/08 - 22/09"},
+            {name: "Libra", dates: "23/09 - 22/10"},
+            {name: "Escorpião", dates: "23/10 - 21/11"},
+            {name: "Sagitário", dates: "22/11 - 21/12"},
+            {name: "Capricórnio", dates: "22/12 - 19/01"},
+            {name: "Aquário", dates: "20/01 - 18/02"},
+            {name: "Peixes", dates: "19/02 - 20/03"}
+        ];
+        
+        // Estados e cidades do Brasil (exemplo simplificado)
+        const states = [
+            {code: "AC", name: "Acre", cities: ["Rio Branco", "Cruzeiro do Sul", "Sena Madureira"]},
+            {code: "AL", name: "Alagoas", cities: ["Maceió", "Arapiraca", "Rio Largo"]},
+            {code: "AP", name: "Amapá", cities: ["Macapá", "Santana", "Laranjal do Jari"]},
+            {code: "AM", name: "Amazonas", cities: ["Manaus", "Parintins", "Itacoatiara"]},
+            {code: "BA", name: "Bahia", cities: ["Salvador", "Feira de Santana", "Vitória da Conquista"]},
+            {code: "CE", name: "Ceará", cities: ["Fortaleza", "Caucaia", "Juazeiro do Norte"]},
+            {code: "DF", name: "Distrito Federal", cities: ["Brasília"]},
+            {code: "ES", name: "Espírito Santo", cities: ["Vitória", "Vila Velha", "Serra"]},
+            {code: "GO", name: "Goiás", cities: ["Goiânia", "Aparecida de Goiânia", "Anápolis"]},
+            {code: "MA", name: "Maranhão", cities: ["São Luís", "Imperatriz", "Timon"]},
+            {code: "MT", name: "Mato Grosso", cities: ["Cuiabá", "Várzea Grande", "Rondonópolis"]},
+            {code: "MS", name: "Mato Grosso do Sul", cities: ["Campo Grande", "Dourados", "Três Lagoas"]},
+            {code: "MG", name: "Minas Gerais", cities: ["Belo Horizonte", "Uberlândia", "Contagem"]},
+            {code: "PA", name: "Pará", cities: ["Belém", "Ananindeua", "Santarém"]},
+            {code: "PB", name: "Paraíba", cities: ["João Pessoa", "Campina Grande", "Santa Rita"]},
+            {code: "PR", name: "Paraná", cities: ["Curitiba", "Londrina", "Maringá"]},
+            {code: "PE", name: "Pernambuco", cities: ["Recife", "Jaboatão dos Guararapes", "Olinda"]},
+            {code: "PI", name: "Piauí", cities: ["Teresina", "Parnaíba", "Picos"]},
+            {code: "RJ", name: "Rio de Janeiro", cities: ["Rio de Janeiro", "São Gonçalo", "Duque de Caxias"]},
+            {code: "RN", name: "Rio Grande do Norte", cities: ["Natal", "Mossoró", "Parnamirim"]},
+            {code: "RS", name: "Rio Grande do Sul", cities: ["Porto Alegre", "Caxias do Sul", "Pelotas"]},
+            {code: "RO", name: "Rondônia", cities: ["Porto Velho", "Ji-Paraná", "Ariquemes"]},
+            {code: "RR", name: "Roraima", cities: ["Boa Vista", "Rorainópolis", "Caracaraí"]},
+            {code: "SC", name: "Santa Catarina", cities: ["Florianópolis", "Joinville", "Blumenau"]},
+            {code: "SP", name: "São Paulo", cities: ["São Paulo", "Guarulhos", "Campinas"]},
+            {code: "SE", name: "Sergipe", cities: ["Aracaju", "Nossa Senhora do Socorro", "Lagarto"]},
+            {code: "TO", name: "Tocantins", cities: ["Palmas", "Araguaína", "Gurupi"]}
+        ];
+        
+        // Elementos DOM
+        const genderSelect = document.getElementById('gender');
+        const ageSelect = document.getElementById('age');
+        const stateSelect = document.getElementById('state');
+        const citySelect = document.getElementById('city');
+        const generateBtn = document.getElementById('generate-btn');
+        const randomBtn = document.getElementById('random-btn');
+        const notification = document.getElementById('notification');
+        const clickSound = document.getElementById('click-sound');
+        const successSound = document.getElementById('success-sound');
+        
+        // Preencher estados no select
+        function populateStates() {
+            stateSelect.innerHTML = '<option value="random">Aleatório</option>';
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state.code;
+                option.textContent = state.name;
+                stateSelect.appendChild(option);
+            });
+        }
+        
+        // Preencher cidades baseado no estado selecionado
+        function populateCities(stateCode) {
+            citySelect.innerHTML = '<option value="random">Aleatório</option>';
+            
+            if (stateCode === 'random') return;
+            
+            const state = states.find(s => s.code === stateCode);
+            if (state) {
+                state.cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+        
+        // Gerar CPF válido (apenas para demonstração)
+        function generateCPF() {
+            let cpf = '';
+            for (let i = 0; i < 9; i++) {
+                cpf += Math.floor(Math.random() * 10);
+            }
+            
+            // Cálculo dos dígitos verificadores (simplificado)
+            let sum = 0;
+            for (let i = 0; i < 9; i++) {
+                sum += parseInt(cpf.charAt(i)) * (10 - i);
+            }
+            let firstDigit = (sum % 11 < 2) ? 0 : 11 - (sum % 11);
+            cpf += firstDigit;
+            
+            sum = 0;
+            for (let i = 0; i < 10; i++) {
+                sum += parseInt(cpf.charAt(i)) * (11 - i);
+            }
+            let secondDigit = (sum % 11 < 2) ? 0 : 11 - (sum % 11);
+            cpf += secondDigit;
+            
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+        
+        // Gerar data de nascimento baseado na idade
+        function generateBirthDate(ageRange) {
+            let minAge, maxAge;
+            
+            if (ageRange === 'random') {
+                minAge = 18;
+                maxAge = 80;
+            } else {
+                const ages = ageRange.split('-');
+                minAge = parseInt(ages[0]);
+                maxAge = parseInt(ages[1]);
+            }
+            
+            const currentYear = new Date().getFullYear();
+            const birthYear = currentYear - Math.floor(Math.random() * (maxAge - minAge + 1)) - minAge;
+            const birthMonth = Math.floor(Math.random() * 12) + 1;
+            const birthDay = Math.floor(Math.random() * 28) + 1; // Simplificado para evitar problemas com fevereiro
+            
+            return {
+                day: birthDay,
+                month: birthMonth,
+                year: birthYear,
+                formatted: `${birthDay.toString().padStart(2, '0')}/${birthMonth.toString().padStart(2, '0')}/${birthYear}`
+            };
+        }
+        
+        // Determinar signo baseado na data de nascimento
+        function getZodiacSign(day, month) {
+            const date = new Date(2000, month - 1, day); // Ano 2000 é bissexto, então funciona para 29 de fevereiro
+            
+            for (const sign of zodiacSigns) {
+                const [startDay, startMonth] = sign.dates.split(' - ')[0].split('/').map(Number);
+                const [endDay, endMonth] = sign.dates.split(' - ')[1].split('/').map(Number);
+                
+                const startDate = new Date(2000, startMonth - 1, startDay);
+                const endDate = new Date(2000, endMonth - 1, endDay);
+                
+                if (date >= startDate && date <= endDate) {
+                    return sign.name;
+                }
+            }
+            
+            return "Capricórnio"; // Fallback
+        }
+        
+        // Gerar e-mail baseado no nome
+        function generateEmail(firstName, lastName) {
+            const domains = ["gmail.com", "hotmail.com", "yahoo.com", "outlook.com", "icloud.com"];
+            const domain = domains[Math.floor(Math.random() * domains.length)];
+            
+            const formats = [
+                `${firstName.toLowerCase()}.${lastName.toLowerCase()}`,
+                `${firstName.toLowerCase()}_${lastName.toLowerCase()}`,
+                `${firstName.charAt(0).toLowerCase()}${lastName.toLowerCase()}`,
+                `${firstName.toLowerCase()}${Math.floor(Math.random() * 1000)}`
+            ];
+            
+            const username = formats[Math.floor(Math.random() * formats.length)];
+            return `${username}@${domain}`;
+        }
+        
+        // Gerar senha aleatória
+        function generatePassword() {
+            const length = 8 + Math.floor(Math.random() * 5); // Entre 8 e 12 caracteres
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
+            let password = "";
+            
+            for (let i = 0; i < length; i++) {
+                password += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+            
+            return password;
+        }
+        
+        // Gerar CEP
+        function generateCEP() {
+            let cep = '';
+            for (let i = 0; i < 8; i++) {
+                cep += Math.floor(Math.random() * 10);
+            }
+            return cep.replace(/(\d{5})(\d{3})/, '$1-$2');
+        }
+        
+        // Gerar telefone
+        function generatePhone() {
+            let phone = '';
+            for (let i = 0; i < 10; i++) {
+                phone += Math.floor(Math.random() * 10);
+            }
+            return phone.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+        }
+        
+        // Gerar celular
+        function generateCellphone() {
+            let cellphone = '9';
+            for (let i = 0; i < 8; i++) {
+                cellphone += Math.floor(Math.random() * 10);
+            }
+            return cellphone.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        }
+        
+        // Gerar altura
+        function generateHeight(gender) {
+            if (gender === 'male') {
+                return (1.65 + Math.random() * 0.35).toFixed(2).replace('.', ',') + ' m';
+            } else {
+                return (1.55 + Math.random() * 0.3).toFixed(2).replace('.', ',') + ' m';
+            }
+        }
+        
+        // Gerar peso
+        function generateWeight(gender) {
+            if (gender === 'male') {
+                return (65 + Math.random() * 35).toFixed(1).replace('.', ',') + ' kg';
+            } else {
+                return (55 + Math.random() * 30).toFixed(1).replace('.', ',') + ' kg';
+            }
+        }
+        
+        // Gerar pessoa
+        function generatePerson() {
+            // Obter configurações do usuário
+            const gender = genderSelect.value === 'random' 
+                ? (Math.random() > 0.5 ? 'male' : 'female') 
+                : genderSelect.value;
+                
+            const ageRange = ageSelect.value;
+            const selectedState = stateSelect.value;
+            const selectedCity = citySelect.value;
+            
+            // Gerar dados básicos
+            const firstName = gender === 'male' 
+                ? maleNames[Math.floor(Math.random() * maleNames.length)]
+                : femaleNames[Math.floor(Math.random() * femaleNames.length)];
+                
+            const lastName1 = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const lastName2 = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const fullName = `${firstName} ${lastName1} ${lastName2}`;
+            
+            // Gerar data de nascimento e idade
+            const birthDate = generateBirthDate(ageRange);
+            const currentYear = new Date().getFullYear();
+            const age = currentYear - birthDate.year;
+            
+            // Gerar CPF
+            const cpf = generateCPF();
+            
+            // Determinar signo
+            const zodiacSign = getZodiacSign(birthDate.day, birthDate.month);
+            
+            // Gerar nomes dos pais
+            const motherName = motherNames[Math.floor(Math.random() * motherNames.length)] + ' ' + lastName1;
+            const fatherName = fatherNames[Math.floor(Math.random() * fatherNames.length)] + ' ' + lastName1;
+            
+            // Gerar e-mail e senha
+            const email = generateEmail(firstName, lastName1);
+            const password = generatePassword();
+            
+            // Selecionar estado e cidade
+            let state, city;
+            if (selectedState === 'random') {
+                state = states[Math.floor(Math.random() * states.length)];
+            } else {
+                state = states.find(s => s.code === selectedState);
+            }
+            
+            if (selectedCity === 'random') {
+                city = state.cities[Math.floor(Math.random() * state.cities.length)];
+            } else {
+                city = selectedCity;
+            }
+            
+            // Gerar endereço
+            const cep = generateCEP();
+            const street = streets[Math.floor(Math.random() * streets.length)];
+            const number = Math.floor(Math.random() * 999) + 1;
+            const neighborhood = neighborhoods[Math.floor(Math.random() * neighborhoods.length)];
+            
+            // Gerar telefones
+            const phone = generatePhone();
+            const cellphone = generateCellphone();
+            
+            // Gerar características físicas
+            const height = generateHeight(gender);
+            const weight = generateWeight(gender);
+            const bloodType = bloodTypes[Math.floor(Math.random() * bloodTypes.length)];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Atualizar a interface com os dados gerados
+            document.getElementById('result-name').textContent = fullName;
+            document.getElementById('result-cpf').textContent = cpf;
+            document.getElementById('result-birthdate').textContent = birthDate.formatted;
+            document.getElementById('result-age').textContent = age + ' anos';
+            document.getElementById('result-zodiac').textContent = zodiacSign;
+            document.getElementById('result-mother').textContent = motherName;
+            document.getElementById('result-father').textContent = fatherName;
+            document.getElementById('result-email').textContent = email;
+            document.getElementById('result-password').textContent = password;
+            document.getElementById('result-phone').textContent = phone;
+            document.getElementById('result-cellphone').textContent = cellphone;
+            document.getElementById('result-cep').textContent = cep;
+            document.getElementById('result-address').textContent = street;
+            document.getElementById('result-number').textContent = number;
+            document.getElementById('result-neighborhood').textContent = neighborhood;
+            document.getElementById('result-city').textContent = city;
+            document.getElementById('result-state').textContent = state.name;
+            document.getElementById('result-height').textContent = height;
+            document.getElementById('result-weight').textContent = weight;
+            document.getElementById('result-blood').textContent = bloodType;
+            
+            const colorBox = document.querySelector('.color-box');
+            const colorName = document.getElementById('color-name');
+            colorBox.style.backgroundColor = color.value;
+            colorName.textContent = color.name;
+            
+            // Mostrar notificação
+            showNotification();
+            
+            // Tocar som de sucesso
+            successSound.play();
+        }
+        
+        // Mostrar notificação
+        function showNotification() {
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Event Listeners
+        stateSelect.addEventListener('change', function() {
+            populateCities(this.value);
+        });
+        
+        generateBtn.addEventListener('click', function() {
+            clickSound.play();
+            generatePerson();
+        });
+        
+        randomBtn.addEventListener('click', function() {
+            clickSound.play();
+            
+            // Definir todas as opções como aleatórias
+            genderSelect.value = 'random';
+            ageSelect.value = 'random';
+            stateSelect.value = 'random';
+            citySelect.innerHTML = '<option value="random">Aleatório</option>';
+            
+            generatePerson();
+        });
+        
+        // Inicialização
+        populateStates();
+        generatePerson(); // Gerar uma pessoa automaticamente ao carregar a página
+    </script>
+</body>
+</html>
